@@ -1,5 +1,6 @@
 package com.realestate.listings.entity;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.realestate.auth.entity.User;
 import com.realestate.listings.enums.*;
 import jakarta.persistence.*;
@@ -68,6 +69,7 @@ public class Listing {
     private String country;
 
     @OneToMany(mappedBy = "listing", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonManagedReference("listing-media") // Add this annotation
     @Builder.Default
     private List<ListingMedia> media = new ArrayList<>();
 

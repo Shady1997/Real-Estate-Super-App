@@ -1,5 +1,6 @@
 package com.realestate.listings.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -17,6 +18,7 @@ public class ListingMedia {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "listing_id", nullable = false)
+    @JsonBackReference("listing-media") // Add this annotation
     private Listing listing;
 
     @Column(nullable = false)

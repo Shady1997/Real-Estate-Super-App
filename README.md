@@ -66,7 +66,7 @@ docker-compose down
 
 Once the application is running, access:
 
-- **Swagger UI**: http://localhost:8999/swagger-ui.html
+- **Swagger UI**: http://localhost:8999/swagger-ui/index.html
 - **OpenAPI JSON**: http://localhost:8999/api-docs
 - **H2 Console**: http://localhost:8999/h2-console
     - JDBC URL: `jdbc:h2:mem:realestate`
