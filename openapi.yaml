@@ -1,0 +1,512 @@
+openapi: 3.0.1
+info:
+  title: Real Estate Super App API
+  description: Production-ready REST API for Real Estate Super App MVP
+  contact:
+    name: Real Estate Team
+    email: api@realestate.com
+  license:
+    name: MIT License
+    url: https://opensource.org/licenses/MIT
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+    description: Local Development Server
+  - url: https://api.realestate.com
+    description: Production Server
+
+tags:
+  - name: Authentication
+    description: User authentication and registration endpoints
+  - name: Listings
+    description: Property listing management
+  - name: Virtual Tours
+    description: Virtual tour management
+  - name: Applications
+    description: Rental application management
+  - name: Leases
+    description: Lease management with e-signature
+  - name: Maintenance
+    description: Maintenance request management
+  - name: Payments
+    description: Payment processing (mocked)
+  - name: Search
+    description: Property search with filters
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT authentication token
+
+  schemas:
+    ApiResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: object
+        timestamp:
+          type: string
+          format: date-time
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+        status:
+          type: integer
+        path:
+          type: string
+        errors:
+          type: array
+          items:
+            type: string
+        timestamp:
+          type: string
+          format: date-time
+
+    RegisterRequest:
+      type: object
+      required:
+        - fullName
+        - email
+        - password
+        - role
+      properties:
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        phoneNumber:
+          type: string
+          pattern: '^\+?[1-9]\d{1,14}$'
+        role:
+          type: string
+          enum: [TENANT, LANDLORD, MANAGER, ADMIN]
+        nationalId:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        country:
+          type: string
+
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        userId:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        kycStatus:
+          type: string
+
+    ListingRequest:
+      type: object
+      required:
+        - title
+        - description
+        - propertyType
+        - listingType
+        - price
+        - currency
+        - city
+        - country
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        descriptionArabic:
+          type: string
+        propertyType:
+          type: string
+          enum: [APARTMENT, VILLA, TOWNHOUSE, STUDIO, PENTHOUSE, DUPLEX, COMMERCIAL, LAND, WAREHOUSE]
+        listingType:
+          type: string
+          enum: [RENT, SALE]
+        price:
+          type: number
+          format: decimal
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+        bedrooms:
+          type: integer
+          minimum: 0
+        bathrooms:
+          type: integer
+          minimum: 0
+        area:
+          type: number
+          format: decimal
+        areaUnit:
+          type: string
+        city:
+          type: string
+        neighborhood:
+          type: string
+        address:
+          type: string
+        country:
+          type: string
+
+    ListingResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        landlordId:
+          type: string
+        landlordName:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        descriptionArabic:
+          type: string
+        propertyType:
+          type: string
+        listingType:
+          type: string
+        status:
+          type: string
+        price:
+          type: number
+        currency:
+          type: string
+        bedrooms:
+          type: integer
+        bathrooms:
+          type: integer
+        area:
+          type: number
+        areaUnit:
+          type: string
+        city:
+          type: string
+        neighborhood:
+          type: string
+        address:
+          type: string
+        country:
+          type: string
+        mediaUrls:
+          type: array
+          items:
+            type: string
+        views:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    PageResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            type: object
+        page:
+          type: integer
+        size:
+          type: integer
+        totalElements:
+          type: integer
+        totalPages:
+          type: integer
+        last:
+          type: boolean
+
+paths:
+  /api/v1/auth/register:
+    post:
+      tags:
+        - Authentication
+      summary: Register new user
+      description: Create a new user account
+      operationId: register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '200':
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/auth/login:
+    post:
+      tags:
+        - Authentication
+      summary: Login user
+      description: Authenticate user and get JWT tokens
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/listings:
+    get:
+      tags:
+        - Listings
+      summary: Get all listings
+      description: Retrieve paginated list of property listings
+      operationId: getAllListings
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 20
+        - name: city
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: propertyType
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: listingType
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageResponse'
+
+    post:
+      tags:
+        - Listings
+      summary: Create new listing
+      description: Create a new property listing (Landlords only)
+      operationId: createListing
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ListingRequest'
+      responses:
+        '200':
+          description: Listing created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /api/v1/listings/{id}:
+    get:
+      tags:
+        - Listings
+      summary: Get listing by ID
+      operationId: getListingById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '404':
+          description: Not found
+
+    put:
+      tags:
+        - Listings
+      summary: Update listing
+      operationId: updateListing
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ListingRequest'
+      responses:
+        '200':
+          description: Listing updated successfully
+        '401':
+          description: Unauthorized
+        '404':
+          description: Not found
+
+    delete:
+      tags:
+        - Listings
+      summary: Delete listing
+      operationId: deleteListing
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Listing deleted successfully
+        '401':
+          description: Unauthorized
+        '404':
+          description: Not found
+
+  /api/v1/search:
+    get:
+      tags:
+        - Search
+      summary: Search listings
+      description: Search with price, bedrooms, type filters
+      operationId: searchListings
+      parameters:
+        - name: city
+          in: query
+          schema:
+            type: string
+        - name: neighborhood
+          in: query
+          schema:
+            type: string
+        - name: propertyType
+          in: query
+          schema:
+            type: string
+        - name: listingType
+          in: query
+          schema:
+            type: string
+        - name: minBedrooms
+          in: query
+          schema:
+            type: integer
+        - name: maxBedrooms
+          in: query
+          schema:
+            type: integer
+        - name: minPrice
+          in: query
+          schema:
+            type: number
+        - name: maxPrice
+          in: query
+          schema:
+            type: number
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageResponse'
+
+security:
+  - bearerAuth: []

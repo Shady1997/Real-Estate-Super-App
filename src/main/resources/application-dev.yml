@@ -1,0 +1,13 @@
+spring:
+  jpa:
+    show-sql: true
+  h2:
+    console:
+      enabled: true
+
+logging:
+  level:
+    com.realestate: DEBUG
+
+app:
+  seed-data: true

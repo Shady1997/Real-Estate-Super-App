@@ -1,0 +1,14 @@
+// ApplicationStatusRequest.java
+package com.realestate.applications.dto;
+
+import com.realestate.applications.enums.ApplicationStatus;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+
+@Data
+public class ApplicationStatusRequest {
+    @NotNull(message = "Status is required")
+    private ApplicationStatus status;
+
+    private String rejectionReason;
+}
