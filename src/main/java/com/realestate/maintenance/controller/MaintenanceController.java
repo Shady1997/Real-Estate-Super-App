@@ -11,6 +11,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/v1")
 @RequiredArgsConstructor
@@ -54,5 +56,12 @@ public class MaintenanceController {
             @Valid @RequestBody MaintenanceStatusRequest request) {
         MaintenanceResponse response = maintenanceService.updateMaintenanceStatus(id, request);
         return ResponseEntity.ok(ApiResponse.success(response, "Maintenance status updated"));
+    }
+    @GetMapping("/maintenance/my-tickets")
+    @PreAuthorize("hasAnyRole('TENANT', 'LANDLORD', 'MANAGER', 'ADMIN')")
+    @Operation(summary = "Get current user's maintenance tickets")
+    public ResponseEntity<ApiResponse<List<MaintenanceResponse>>> getMyTickets() {
+        List<MaintenanceResponse> response = maintenanceService.getMyTickets();
+        return ResponseEntity.ok(ApiResponse.success(response));
     }
 }

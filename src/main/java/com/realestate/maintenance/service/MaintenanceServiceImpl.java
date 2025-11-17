@@ -11,11 +11,14 @@ import com.realestate.maintenance.entity.MaintenanceTicket;
 import com.realestate.maintenance.enums.MaintenanceStatus;
 import com.realestate.maintenance.repository.MaintenanceRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -103,5 +106,20 @@ public class MaintenanceServiceImpl implements MaintenanceService {
                 .updatedAt(ticket.getUpdatedAt())
                 .resolvedAt(ticket.getResolvedAt())
                 .build();
+    }
+    @Override
+    public List<MaintenanceResponse> getMyTickets() {
+        String currentUserId = getCurrentUserId();
+        List<MaintenanceTicket> tickets = maintenanceRepository.findByReportedByIdOrAssignedToId(
+                currentUserId, currentUserId
+        );
+        return tickets.stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
+    }
+
+    private String getCurrentUserId() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth.getName(); // or get from JWT
     }
 }
